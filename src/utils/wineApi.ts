@@ -18,7 +18,7 @@ async function fetchWithTimeout(url: string, options: RequestInit = {}): Promise
 
 export async function getWina(lang: string = 'hr'): Promise<VinaResponse> {
   try {
-    const response = await fetchWithTimeout(`${CMS_URL}?locale=${lang}&depth=1`, {
+    const response = await fetchWithTimeout(`${CMS_URL}?locale=${lang}&depth=1&limit=100`, {
       headers: {
         'Accept': 'application/json',
       },

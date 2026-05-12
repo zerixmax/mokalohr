@@ -1,6 +1,14 @@
 {
-  "currentVersion": "2.9.0",
+  "currentVersion": "2.9.2",
   "changelog": [
+    {
+      "version": "2.9.2",
+      "date": "2026-05-11",
+      "description": {
+        "hr": "QR-ONLY FIX & API OPTIMIZATION: Povećan limit dohvata na 100 vina, implementiran strogi 'featured === true' filter za navigaciju i galeriju, omogućeno sakrivanje novih etiketa uz zadržavanje dostupnosti preko QR koda.",
+        "en": "QR-ONLY FIX & API OPTIMIZATION: Increased fetch limit to 100 wines, implemented strict 'featured === true' filter for navigation and gallery, enabled hiding new labels while maintaining QR code accessibility."
+      }
+    },
     {
       "version": "2.9.0",
       "date": "2026-05-07",

@@ -121,7 +121,9 @@
 
 ### Nova Vina (Boris)
 - [x] **Seed skripta:** NU Pošip, NU Plavac Mali, Basina Rukatac, Basina Plavac, MONA Rosé, MONA Tribidrag
-- [ ] **Pokrenuti seed na produkciji:** `npm run seed:wines`
+- [x] **Pokrenuti seed na produkciji (11.05.2026):** Uspješno dodano 6 vina (NU, Basina, MONA).
+- [x] **Skrivanje QR vina iz navigacije (11.05.2026):** Implementiran strogi `featured === true` filter.
+- [x] **Fix API Pagination (11.05.2026):** Dodan `limit=100` u `wineApi.ts` kako bi se izbjegao nestanak vina zbog defaultnog Payload limita.
 - [ ] **Upload slika boca** za nova vina
 
 ---

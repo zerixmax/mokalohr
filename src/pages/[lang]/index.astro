@@ -29,7 +29,7 @@ const sortedVina: Wine[] = [...vina].sort((a: Wine, b: Wine) => {
   if (yearDiff !== 0) return yearDiff;
   return a.naziv.localeCompare(b.naziv);
 });
-const featuredVina = sortedVina.filter(w => w.objavljeno !== false && w.featured !== false);
+const featuredVina = sortedVina.filter(w => w.objavljeno !== false && w.featured === true);
 
 const detailsText = isHR ? 'Detalji' : 'Details';
 ---
@@ -88,7 +88,7 @@ const detailsText = isHR ? 'Detalji' : 'Details';
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {sortedVina.map((wine: Wine) => (
+                {featuredVina.map((wine: Wine) => (
                     <a 
                         href={`/${lang}/vina/${wine.slug}`} 
                         class="group relative bg-bura-dark-paper border border-bura-gold-500/20 rounded-lg overflow-hidden transition-all duration-500 hover:border-bura-gold-500/60 hover:-translate-y-2 shadow-xl shadow-black/30"
