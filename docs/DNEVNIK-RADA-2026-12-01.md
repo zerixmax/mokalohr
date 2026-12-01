@@ -226,6 +226,41 @@ Korisnik je pojasnio produkcijski proces:
 - HTML potvrda: regija koristi nove klase, nema praznih navodnika.
 - Lokalni server zaustavljen. **Commit za v2.11.1 radi se odmah nakon ove potvrde; push je i dalje zabranjen.**
 
+### 4. Commit
+- `ed1957b` — `feat: v2.11.1 — QR contract, UI fixes and VPS prep` (19 datoteka).
+- Autor je zbog izostavljenog lokalnog git identityja preuzet iz prethodnog commit-a: `zerixmax <zerix.m@gmail.com>` (korišteno `git -c ... commit`, bez izmjene git configa).
+- Radni tree je čist. **Push nije napravljen.**
 
+---
+
+## 12:30 — Promjena autora za iduće commite
+- Korisnik je odlučio: **od sada autor commita je `OleaD`** (obrt pod kojim trenutno radi).
+- Odnosi se samo na **buduće commite**; postojeći `ed1957b` se ne mijenja.
+- Email ostaje **zerix.m@gmail.com** (/github račun/) — korisnik je potvrdio da se zadržava kako ne bi bilo problema s GitHubom.
+- Ne mijenjamo git config; za idući commit koristimo `git -c user.name="OleaD" -c user.email="zerix.m@gmail.com" commit ...`.
+- Postojeći commit `ed1957b` ostaje s autorom `zerixmax <zerix.m@gmail.com>` (nije amendiran).
+
+---
+
+## 14:50 — Usporedba s `origin/laptop-v2.10-backup` (`b65ea5e`) i push `v2.11.1` na `main`
+
+### 1. Pregled diffa (`HEAD..origin/laptop-v2.10-backup`)
+- **Preneseno iz `v2.10` (`639befc`) — QR-only filtriranje:**
+  - `src/components/Navigation.astro`: dodan filter `navWines = allWines.filter(wine => wine.objavljeno !== false && wine.featured === true)` (desktop dropdown + mobilni izbornik) da QR-only vina (`featured: false`, npr. NU, Basina, MONA) ne ulaze u navigaciju.
+  - `src/pages/[lang]/index.astro`: `featuredVina` koristi strogi `w.featured === true`, a galerija na naslovnici iterira preko `featuredVina` umjesto `sortedVina`.
+- **Već pokriveno i poboljšano u `ed1957b` (`v2.11.1`):**
+  - `src/utils/wineApi.ts` (`limit=100`, `getCmsApiUrl()`, 60 s cache).
+  - `src/pages/[lang]/vina/[...slug].astro` (`REGIJA` bez dvotočke s `flex items-start justify-between gap-4` i `text-right leading-snug`; uvjetno skrivanje praznog bloka `KARAKTER`; LOT `25/b1`; `theme_type`).
+- **Namjerno ignorirano:**
+  - `deploy.sh` (stari scp/PM2 workaround za stari hosting).
+  - `src/data/versions.json` (uklonjen po dizajnu — `package.json` je jedini izvor verzije).
+  - `scripts/seed-new-wines.mjs` iz laptop backupa (uklonio env-var provjeru i mapirao `alcohol` u root, dok živi CMS koristi `analiza.alkohol`).
+
+### 2. Verifikacija i Push
+- `npm run check` → **0 errors, 0 warnings, 0 hints**
+- `npm run build` → SSR build OK (`@astrojs/node`)
+- SSR `node ./dist/server/entry.mjs` na `127.0.0.1:4404` (port 4321 bio zauzet) + `SITE_URL=http://127.0.0.1:4404 npm run verify:qr` → **64/64, `QR KONTRAKT NETAKNUT`**
+- HTML provjera: `/hr` ne prikazuje `nu-posip` niti `mona-rezerva`, prikazuje 7 istaknutih vina; direktni QR `/hr/vina/nu-posip` vraća `200`; `Regija` bez dvotočke, nema praznih navodnika `""`, footer `v2.11.1`.
+- Commit napravljen s autorom `OleaD <zerix.m@gmail.com>` i pushan `main` na `origin/main`.
 
 
