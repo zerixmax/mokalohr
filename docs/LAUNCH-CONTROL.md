@@ -1,63 +1,76 @@
-# 🚀 LAUNCH CONTROL: Mrgudić Bura Vina v2.2.0
-**Protokol za produkcijski deploy sustava**
+# 🚀 LAUNCH CONTROL: Mrgudić Bura Vina v2.11.1
+**Priprema za deploy na VPS**
 
-Ovaj dokument služi kao finalna provjera i uputa za Lead Architecta (**z3r1x**) prije puštanja sustava u rad.
+Totohost se više **ne koristi**. Podatak o ručnom `v2.10.0` buildu (ZIP `dist/` + host-side Express `server.cjs`) arhiviran je u `docs/DNEVNIK-RADA-2026-12-01.md` i objašnjava povijesnu razliku verzija GitHub vs live. To nije budući deploy model.
 
----
-
-## 🛰️ 1. Backend Deploy (Payload CMS)
-**Cilj:** Podići "mozak" sustava na serveru s Dockerom.
-
-1. **Environment:** Provjeriti `.env` datoteku na serveru:
-   - `PAYLOAD_SECRET`: Osigurati snažan ključ.
-   - `DATABASE_URI`: Postaviti na `file:./storage/payload.db`.
-2. **Docker:** Pokrenuti stack putem Portainera ili CLI-ja:
-   ```bash
-   docker-compose up -d
-   ```
-3. **Data Check:** Prijaviti se na `https://vaš-cms-url.com/admin` i provjeriti jesu li sva vina iz `VINA ASORTIMAN` vidljiva.
+**Cilj (faza 2):** jedan rez na VPS — frontend (Node/SSR) + CMS (SQLite + uploads) na istom stroju.
 
 ---
 
-## 🌉 2. API Bridge (Frontend Connection)
-**Cilj:** Prespojiti Astro s lokalnog na produkcijski CMS.
+## 🛰️ 1. CMS provjera (prije builda)
+CMS je izvorni podatak; frontend ga samo čita.
 
-1. Otvoriti `src/lib/payload.ts` u Astro projektu.
-2. Promijeniti URL:
-   ```typescript
-   // IZ:
-   const PAYLOAD_URL = 'http://localhost:3000';
-   // U:
-   const PAYLOAD_URL = 'https://vaš-cms-url.com';
-   ```
-3. **Testirati vezu:** Pokrenuti `npm run build` lokalno. Ako build prođe, Astro je uspješno povukao podatke s produkcijskog API-ja.
+```bash
+curl -sS 'https://cms.mokalo.hr/api/vina?limit=100' | python3 -m json.tool
+```
+
+- [ ] `totalDocs = 14`, `hasNextPage = false`
+- [ ] Nema slugova sa `-2024`
+- [ ] `theme_type` je top-level polje (`Marica-Red`, `Rukatac-Blue`, `Amare-Gold`)
 
 ---
 
-## 🏗️ 3. Frontend Build & Deploy
-**Cilj:** Generiranje i postavljanje statičkih datoteka.
+## 🏗️ 2. Build + QR kontrakt (lokalno)
 
-1. Pokrenuti finalnu optimizaciju:
-   ```bash
-   npm run build
-   ```
-2. **ZIP:** Komprimirati sadržaj mape `/dist`.
-3. **Upload:** Prenijeti sadržaj na web hosting (public_html).
+```bash
+npm ci
+npm run check
+npm run verify:qr
+npm run build
+```
 
----
+- [ ] `npm run check` → 0 errors / 0 warnings / 0 hints
+- [ ] `verify:qr` → **64/64**, `QR KONTRAKT NETAKNUT`
+- [ ] `npm run build` → SSR output (`dist/server/entry.mjs`, `dist/client/`)
 
-## 🧪 4. Finalni QA (Checklist)
-- [ ] **QR Test:** Skenirati testni QR i provjeriti vodi li na `/vina/marica` ili `/wine/marica`.
-- [ ] **PWA Test:** Otvoriti stranicu, ugasiti internet i provjeriti radi li "Podrum Mode".
-- [ ] **Visuals:** Provjeriti "View Transitions" (boca "leti" s popisa u hero sekciju).
-- [ ] **SEO:** Provjeriti radi li `/en/wine/` ruta bez greške.
-- [ ] **Social:** Kliknuti na FB i IG ikonice u footeru.
+Ako `verify:qr` padne — **ne deployati**.
 
 ---
 
-## 🏁 Lansiranje
-Nakon što su sve stavke označene, sustav se smatra **OPERATIVNIM**.
+## 🖥️ 3. VPS deploy (faza 2 — još nije implementirano)
 
-**Lead Architect:** z3r1x  
-**Deployment Status:** Standby / Ready  
-**Potpis:** __________________________  
+Plan, ne još izvedeno:
+
+- [ ] Node standalone iza reverse proxyja (Nginx/Caddy), ne statički Nginx root
+- [ ] `CMS_URL` postavljen na VPS interni URL CMS-a
+- [ ] CMS + SQLite baza + `uploads/` preneseni izvan repozitorija (sigurnosna kopija, ne u git)
+- [ ] Env tajne (`PAYLOAD_SECRET`, `CMS_URL`) izvan repozitorija
+- [ ] Health-check i restart politika procesa
+- [ ] Stari Totohost `server.cjs` se **ne prenosi** — koristi se `npm run start` ili ekvivalentni Node proces bez wrappera
+
+---
+
+## 🧪 4. Finalni QA na VPS
+
+```bash
+SITE_URL=https://mokalo.hr npm run verify:qr
+```
+
+- [ ] **64/64** — 7 tiskanih QR putanja `/hr/vina/{slug}/25/b1` → 200
+- [ ] LOT prikazuje **`25/b1`** (ne `25`, ne `LOT05022025`)
+- [ ] Teme: Rukatac/Sivi = plava, Mare = zlatna, ostali = crvena
+- [ ] 4 stara `/QRvina/*.html` + `-2024` aliasi završavaju na kanonskim slugovima (200)
+- [ ] Footer prikazuje **v2.11.1**
+- [ ] `/sitemap.xml` → 31 URL (HR + EN, uklj. `mona-rezerva`)
+- [ ] `/rss.xml` se generira iz CMS-a
+- [ ] Zoom nije blokiran; RichText ne propušta sirovi HTML
+
+Tiskani QR kodovi se **ne mijenjaju**. Nijedan CMS slug se ne mijenjuje.
+
+---
+
+- **Lead Architect:** z3r1x
+- **Deploy model:** VPS (Node/SSR + CMS), "jedan rez"
+- **Verzija:** v2.11.1
+- **Status:** kod spreman, VPS korak pending
+- **Potpis:** __________________________

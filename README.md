@@ -1,7 +1,7 @@
 # Mrgudić Bura Vina — Premium QR Landing System
 [![Astro](https://img.shields.io/badge/Astro-4.x-FF5D01.svg)](https://astro.build)
 [![Payload CMS](https://img.shields.io/badge/Payload-3.0-000000.svg)](https://payloadcms.com)
-[![Version](https://img.shields.io/badge/Version-2.2.0-800000.svg)](./src/data/versions.json)
+[![Version](https://img.shields.io/badge/Version-2.11.1-800000.svg)](./package.json)
 
 Digitalni ekosustav za vrhunska pelješka vina vinarije **Mrgudić-Bura**. Ovaj sustav služi kao interaktivna, višejezična e-etiketa dostupna putem QR kodova na bocama.
 
@@ -33,7 +33,14 @@ Projekt je dizajniran s ciljem da preslika fizički doživljaj držanja vrhunske
 ```bash
 npm install
 npm run dev
+npm run check        # Astro type check
+npm run verify:qr    # QR kontrakt protiv živog CMS-a i stranice
+npm run build        # SSR build (@astrojs/node)
 ```
+
+`verify:qr` je obavezan prije svakog deploya: provjerava 14 kanonskih slugova, 7 tiskanih `/hr/vina/{slug}/25/b1` putanja i sve legacy redirecte. Za lokalni test: `SITE_URL=http://localhost:4323 npm run verify:qr`.
+
+Verzija i changelog imaju **jedan izvor istine**: `package.json`. Footer i README badge se čitaju/sinkroniziraju iz njega (`npm run sync:version`, automatski nakon `npm version`).
 
 ### Payload Backend (`/mrgudic-cms`)
 ```bash
@@ -45,6 +52,8 @@ npm run dev
 - [Finalni Izvještaj Razvoja (Ožujak 2026)](./docs/FINAL-SUMMARY-2026-03-19.md)
 - [Dokumentacija Redizajna](./docs/REDIZAJN-2026.md)
 - [Arhitektura Baze (SQLite Decision)](./docs/VERSION-2.2-CMS-READY.md)
+- [Dnevnik rada — 01.12.2026 (QR kontrakt)](./docs/DNEVNIK-RADA-2026-12-01.md)
+- [Launch Control — ručni Totohost deploy (v2.10.0)](./docs/LAUNCH-CONTROL.md)
 
 ---
 **Lead Architect:** z3r1x  

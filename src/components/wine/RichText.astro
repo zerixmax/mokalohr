@@ -26,8 +26,23 @@ const FORMAT = {
   HIGHLIGHT: 1 << 7,  // 128
 };
 
+function escapeHtml(value: string): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeUrl(value: string): string {
+  const url = String(value ?? '#').trim();
+  if (/^(https?:\/\/|mailto:|\/|#)/i.test(url)) return escapeHtml(url);
+  return '#';
+}
+
 function applyTextFormat(text: string, format: number): string {
-  let result = text;
+  let result = escapeHtml(text);
   if (format & FORMAT.BOLD) result = `<strong>${result}</strong>`;
   if (format & FORMAT.ITALIC) result = `<em>${result}</em>`;
   if (format & FORMAT.UNDERLINE) result = `<u>${result}</u>`;
@@ -49,48 +64,48 @@ function renderNode(node: any): string {
   }
 
   if (node.type === 'paragraph') {
-    const inner = node.children.map(renderNode).join('');
+    const inner = (node.children || []).map(renderNode).join('');
     return `<p class="mb-4 last:mb-0">${inner}</p>`;
   }
 
   if (node.type === 'heading') {
-    const Tag = node.tag || 'h2';
+    const Tag = ['h1', 'h2', 'h3', 'h4'].includes(node.tag) ? node.tag : 'h2';
     const headingClass = `font-playfair mb-4 mt-6 text-bura-gold-400 ${
       Tag === 'h1' ? 'text-3xl font-bold' :
       Tag === 'h2' ? 'text-2xl' :
       Tag === 'h3' ? 'text-xl' :
       'text-lg'
     }`;
-    const inner = node.children.map(renderNode).join('');
+    const inner = (node.children || []).map(renderNode).join('');
     return `<${Tag} class="${headingClass}">${inner}</${Tag}>`;
   }
 
   if (node.type === 'list') {
     const Tag = node.listType === 'number' ? 'ol' : 'ul';
     const listClass = node.listType === 'number' ? 'list-decimal' : 'list-disc';
-    const inner = node.children.map(renderNode).join('');
+    const inner = (node.children || []).map(renderNode).join('');
     return `<${Tag} class="${listClass} ml-6 mb-4 space-y-1">${inner}</${Tag}>`;
   }
 
   if (node.type === 'listitem') {
-    const inner = node.children.map(renderNode).join('');
+    const inner = (node.children || []).map(renderNode).join('');
     return `<li class="mb-1">${inner}</li>`;
   }
 
   if (node.type === 'check') {
-    const inner = node.children.map(renderNode).join('');
+    const inner = (node.children || []).map(renderNode).join('');
     const checked = node.checked ? 'checked' : '';
     return `<div class="flex items-center gap-2 mb-2"><input type="checkbox" disabled ${checked} class="accent-bura-gold-400"/><span>${inner}</span></div>`;
   }
 
   if (node.type === 'quote') {
-    const inner = node.children.map(renderNode).join('');
+    const inner = (node.children || []).map(renderNode).join('');
     return `<blockquote class="border-l-4 border-bura-gold-400/50 pl-4 italic text-white/60 mb-4">${inner}</blockquote>`;
   }
 
   if (node.type === 'link') {
-    const inner = node.children.map(renderNode).join('');
-    const url = node.fields?.url || '#';
+    const inner = (node.children || []).map(renderNode).join('');
+    const url = safeUrl(node.fields?.url || '#');
     const newTab = node.fields?.newTab ? ' target="_blank" rel="noopener noreferrer"' : '';
     return `<a href="${url}" class="text-bura-gold-400 underline hover:text-bura-gold-300 transition-colors"${newTab}>${inner}</a>`;
   }
@@ -100,26 +115,26 @@ function renderNode(node: any): string {
   }
 
   if (node.type === 'code') {
-    const code = node.code || '';
+    const code = escapeHtml(node.code || '');
     return `<pre class="bg-bura-dark-bg/50 rounded-lg p-4 mb-4 overflow-x-auto border border-white/10"><code>${code}</code></pre>`;
   }
 
   if (node.type === 'upload') {
-    const imgUrl = node.value?.url || '';
-    const alt = node.value?.alt || '';
-    const caption = node.caption ? node.children.map(renderNode).join('') : '';
+    const imgUrl = safeUrl(node.value?.url || '#');
+    const alt = escapeHtml(node.value?.alt || '');
+    const caption = node.caption ? (node.children || []).map(renderNode).join('') : '';
     return `<figure class="mb-6"><img src="${imgUrl}" alt="${alt}" class="rounded-lg w-full max-w-md mx-auto"/><figcaption class="text-center text-xs text-white/50 mt-2 italic">${caption}</figcaption></figure>`;
   }
 
   if (node.type === 'indent') {
-    const inner = node.children.map(renderNode).join('');
+    const inner = (node.children || []).map(renderNode).join('');
     const indentLevel = node.direction === 'ltr' ? 'ml-6' : 'mr-6';
     return `<div class="${indentLevel}">${inner}</div>`;
   }
 
   // Fallback: render children if they exist
   if (node.children) {
-    return node.children.map(renderNode).join('');
+    return (node.children || []).map(renderNode).join('');
   }
 
   return '';

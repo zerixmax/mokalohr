@@ -21,13 +21,19 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   redirects: {
-    // Povezujemo TOČAN stari link s TOČNIM novim linkom
-    '/QRvina/buraplavac.html': '/hr/vina/bura-plavac-2024',
-    '/QRvina/RukatacBura.html': '/hr/vina/bura-rukatac-2024',
+    // Stari QR linkovi → kanonski slugovi iz CMS-a (slugovi se nikad ne mijenjaju)
+    '/QRvina/buraplavac.html': '/hr/vina/bura-plavac',
+    '/QRvina/RukatacBura.html': '/hr/vina/bura-rukatac',
+    '/en/QRvina/buraplavac.html': '/en/vina/bura-plavac',
+    '/en/QRvina/RukatacBura.html': '/en/vina/bura-rukatac',
 
-    // Isto i za engleski (da i strancima radi scan)
-    '/en/QRvina/buraplavac.html': '/en/vina/bura-plavac-2024',
-    '/en/QRvina/RukatacBura.html': '/en/vina/bura-rukatac-2024',
+    // Legacy -2024 putanje (nema ih u CMS-u) → kanonski slugovi
+    '/hr/vina/bura-plavac-2024': '/hr/vina/bura-plavac',
+    '/hr/vina/bura-rukatac-2024': '/hr/vina/bura-rukatac',
+    '/en/vina/bura-plavac-2024': '/en/vina/bura-plavac',
+    '/en/vina/bura-rukatac-2024': '/en/vina/bura-rukatac',
+    '/vina/bura-plavac-2024': '/hr/vina/bura-plavac',
+    '/vina/bura-rukatac-2024': '/hr/vina/bura-rukatac',
   },
   i18n: {
     defaultLocale: 'hr',

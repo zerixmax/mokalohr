@@ -25,7 +25,7 @@ const isHR = lang === 'hr';
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
       {allMatches.map((v: any) => {
-        const vThemeColor = themeMap[(v.visual_theme?.theme_type as keyof typeof themeMap) || 'Marica-Red'];
+        const vThemeColor = themeMap[(v.theme_type || v.visual_theme?.theme_type || 'Marica-Red') as keyof typeof themeMap] || '#800000';
         return (
           <a 
             href={`/${lang}/vina/${baseSlug}?id=${v.id}`} 

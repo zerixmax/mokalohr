@@ -1,6 +1,6 @@
 import { getWina } from '../utils/wineApi';
 
-export const prerender = true;
+export const prerender = false;
 
 function toISODate(dateStr?: string): string {
   if (!dateStr) return new Date().toISOString().split('T')[0];
@@ -22,38 +22,42 @@ export async function GET() {
   ];
 
   const wineEntries: string[] = [];
-
   const hrSlugs = new Set(vinaHR.docs.map(w => w.slug));
   const enSlugs = new Set(vinaEN.docs.map(w => w.slug));
   const allSlugs = new Set([...hrSlugs, ...enSlugs]);
 
   for (const slug of allSlugs) {
-    const hrWine = vinaHR.docs.find(w => w.slug === slug);
-    const enWine = vinaEN.docs.find(w => w.slug === slug);
-    const updatedAt = hrWine?.updatedAt || enWine?.updatedAt;
-    const lastmod = toISODate(updatedAt);
+    const alternatives: { lang: string; href: string; updatedAt?: string }[] = [];
 
-    const hasHR = hrSlugs.has(slug);
-    const hasEN = enSlugs.has(slug);
-
-    let hreflangTags = '';
-    if (hasHR) {
-      hreflangTags += `
-        <xhtml:link rel="alternate" hreflang="hr" href="${baseUrl}/hr/vina/${slug}" />`;
+    if (hrSlugs.has(slug)) {
+      alternatives.push({
+        lang: 'hr',
+        href: `${baseUrl}/hr/vina/${slug}`,
+        updatedAt: vinaHR.docs.find(w => w.slug === slug)?.updatedAt,
+      });
     }
-    if (hasEN) {
-      hreflangTags += `
-        <xhtml:link rel="alternate" hreflang="en" href="${baseUrl}/en/vina/${slug}" />`;
+    if (enSlugs.has(slug)) {
+      alternatives.push({
+        lang: 'en',
+        href: `${baseUrl}/en/vina/${slug}`,
+        updatedAt: vinaEN.docs.find(w => w.slug === slug)?.updatedAt,
+      });
     }
 
-    const canonical = hasHR ? `/hr/vina/${slug}` : `/en/vina/${slug}`;
+    for (const entry of alternatives) {
+      const hreflangTags = [
+        ...alternatives.map(alt => `<xhtml:link rel="alternate" hreflang="${alt.lang}" href="${alt.href}" />`),
+        `<xhtml:link rel="alternate" hreflang="x-default" href="${baseUrl}/hr/vina/${slug}" />`,
+      ].join('\n');
 
-    wineEntries.push(`  <url>
-    <loc>${baseUrl}${canonical}</loc>${hreflangTags}
-    <changefreq>monthly</changefreq>
+      wineEntries.push(`  <url>
+    <loc>${entry.href}</loc>
+${hreflangTags}
+    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${toISODate(entry.updatedAt)}</lastmod>
   </url>`);
+    }
   }
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

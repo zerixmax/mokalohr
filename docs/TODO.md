@@ -44,6 +44,16 @@
     - Sortiranje po `godiste` (desc) s fallback na `year`
     - Mock data: sva 8 vina imaju nove fieldove
     - `npx astro check`: **0 errors, 0 warnings, 0 hints**
+- [x] **QR KONTRAKT + popravci (01.12.2026):**
+    - `scripts/verify-qr-contract.mjs` + `npm run verify:qr` — **64/64** lokalno
+    - LOT na tiskanim QR kodovima prikazuje **`25/b1`** (URL ima prioritet nad CMS `boris_lot`)
+    - Teme ispravljene iz top-level `theme_type` (Rukatac-Blue, Amare-Gold)
+    - 4 legacy redirecta + 6 `-2024` aliasa sada završavaju na kanonskim slugovima (200)
+    - `wineApi.ts`: `limit=100`, jedinstvena `CMS_URL`, 60s cache
+    - `sitemap.xml.ts` + `rss.xml.ts` čitaju CMS (SSR), HR + EN, `mona-rezerva` uključena
+    - `RichText.astro` sanitiziran; viewport više ne blokira zoom
+    - `npm run check`: 0/0/0; `npm run build`: OK
+    - Dnevnik: [01.12.2026](./DNEVNIK-RADA-2026-12-01.md)
 
 ### 📊 Senior Code Review — Status (07.05.2026)
 | # | Status | Opis |
@@ -128,11 +138,13 @@
 
 ## 📝 Bilješke za Borisa (Korisničke upute)
 
-### 30.03.2026 - Redirekcije za stare QR kodove
-Stari QR kodovi sada vode na nove stranice:
-- `/QRvina/buraplavac.html` → `/hr/vina/bura-plavac-2024`
-- `/QRvina/RukatacBura.html` → `/hr/vina/bura-rukatac-2024`
+### 30.03.2026 - Redirekcije za stare QR kodove (ispravljeno 01.12.2026)
+Stari QR kodovi sada vode na **kanonske slugove iz CMS-a** (bez `-2024`):
+- `/QRvina/buraplavac.html` → `/hr/vina/bura-plavac`
+- `/QRvina/RukatacBura.html` → `/hr/vina/bura-rukatac`
 - I engleske verzije za oba vina.
+- Dodani aliasi: `/hr/vina/bura-plavac-2024`, `/vina/bura-plavac-2024`, `/en/vina/bura-plavac-2024` (i za Rukatac).
+- **Tiskani QR kodovi `/hr/vina/{slug}/25/b1` nisu mijenjani.**
 
 ### 30.03.2026 - Regija
 Regija je sada fiksno postavljena u kodu:
@@ -153,3 +165,10 @@ Nakon što postaviš `.env` datoteku, pokreni:
 npm run seed:wines
 ```
 Ovo će automatski kreirati 6 novih vina (NU Pošip, NU Plavac Mali, Basina Rukatac, Basina Plavac, MONA Rosé, MONA Tribidrag) s HR i EN prijevodima. Vina su odmah **published** ali **nisu featured** (ne pojavljuju se na naslovnici).
+
+### 01.12.2026 - Deploy model: prelazak na VPS
+- Totohost **više nije cilj**; informacija o ručnom `v2.10.0` uploadu (ZIP `dist/` + host-side `server.cjs`) bila je samo objašnjenje razlike verzija GitHub vs live.
+- Novi cilj: **VPS, "jedan rez"** — Node/SSR + CMS na istom stroju.
+- `server.cjs` se ne prenosi na VPS; koristi se `npm run start`.
+- Procedura: [LAUNCH-CONTROL.md](./LAUNCH-CONTROL.md) — obavezan `npm run verify:qr` (64/64) prije objave.
+- Trenutna verzija: **v2.11.1**, jedini izvor `package.json` (`src/data/versions.json` uklonjen).

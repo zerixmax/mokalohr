@@ -1,17 +1,120 @@
 {
   "name": "mrgudic-bura-vina",
   "type": "module",
-  "version": "2.9.0",
+  "version": "2.11.1",
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
     "dev": "astro dev",
+    "start": "node ./dist/server/entry.mjs",
     "build": "astro build",
     "preview": "astro preview",
+    "check": "astro check",
+    "verify:qr": "node scripts/verify-qr-contract.mjs",
+    "sync:version": "node scripts/sync-version.mjs",
+    "postversion": "node scripts/sync-version.mjs",
     "astro": "astro",
     "seed:wines": "node scripts/seed-new-wines.mjs"
   },
+  "changelog": [
+    {
+      "version": "2.11.1",
+      "date": "2026-12-01",
+      "description": {
+        "hr": "QR KONTRAKT + VPS PRIPREMA: LOT na tiskanim QR kodovima prikazuje 25/b1, teme se čitaju iz top-level theme_type, 4 legacy redirecta i 6 -2024 aliasa završavaju na kanonskim slugovima, CMS limit=100 uz 60s cache, sitemap/RSS iz CMS-a (HR+EN), RichText sanitiziran, uklonjen zoom lock. Verzija se prati isključivo iz package.json. Deploy se seli s Totohosta na VPS.",
+        "en": "QR CONTRACT + VPS PREP: printed QR LOT shows 25/b1, themes read from top-level theme_type, 4 legacy redirects and 6 -2024 aliases resolve to canonical slugs, CMS limit=100 with 60s cache, sitemap/RSS from CMS (HR+EN), RichText sanitized, zoom lock removed. Version is tracked solely from package.json. Deploy moves from Totohost to VPS."
+      }
+    },
+    {
+      "version": "2.10.0",
+      "date": "2026-05-13",
+      "description": {
+        "hr": "Ručni produkcijski build na laptopu, zapakiran u ZIP dist/ i uploadan na Totohost File Manager uz host-side Express server.cjs. GitHub je ostao na v2.9.0 — razlika je bila artefakt ručnog deploya, ne različit source.",
+        "en": "Manual production build on laptop, zipped as dist/ and uploaded via Totohost File Manager with a host-side Express server.cjs. GitHub stayed at v2.9.0 — the difference was a manual deploy artifact, not different source."
+      }
+    },
+    {
+      "version": "2.9.0",
+      "date": "2026-05-07",
+      "description": {
+        "hr": "ePODRUM + EU NUTRICIJA: Novi 'ePodrum (Brzi unos)' tab u CMS-u, puna EU nutritivna tablica (7 redaka: energija, masti, zasićene, ugljikohidrati, šećeri, proteini, sol), godiste (string select) s year fallbackom, objavljeno/featured odvojeni statusi, prerender=false za live CMS update.",
+        "en": "ePODRUM + EU NUTRITION: New 'ePodrum (Quick Entry)' tab in CMS, full EU nutrition table (7 rows: energy, fat, saturates, carbs, sugars, protein, salt), godiste (string select) with year fallback, objavljeno/featured separate statuses, prerender=false for live CMS updates."
+      }
+    },
+    {
+      "version": "2.8.0",
+      "date": "2026-05-07",
+      "description": {
+        "hr": "CODE CLEANUP & SEO: Non-priority fixovi — korištenje unused propova, aria-labels, sitemap rewrite za Payload CMS (lastmod + hreflang), brisanje starter koda, 0 TypeScript grešaka/upozorenja.",
+        "en": "CODE CLEANUP & SEO: Non-priority fixes — used unused props, aria-labels, sitemap rewrite for Payload CMS (lastmod + hreflang), removed starter code, 0 TypeScript errors/warnings."
+      }
+    },
+    {
+      "version": "2.7.7",
+      "date": "2026-03-30",
+      "description": {
+        "hr": "FINAL POLISH: Finalne pripreme za deploy - ispravljeni QR URL-ovi i pripremljen build.",
+        "en": "FINAL POLISH: Final deploy preparations - fixed QR URLs and prepared build."
+      }
+    },
+    {
+      "version": "2.7.6",
+      "date": "2026-03-30",
+      "description": {
+        "hr": "QR REDIRECTS & POLISH: Ispravljeni stari QR URL-ovi (buraplavac.html, RukatacBura.html), fiksni prikaz regije, poboljšana vidljivost verzije u footeru.",
+        "en": "QR REDIRECTS & POLISH: Fixed old QR URLs (buraplavac.html, RukatacBura.html), fixed region display, improved footer version visibility."
+      }
+    },
+    {
+      "version": "2.7.5",
+      "date": "2026-03-30",
+      "description": {
+        "hr": "POLISH & QUALITY: Implementirana 404 stranica, unificirani fini URL-ovi, ispravljene TypeScript greške i dodani vizualni fallbackovi.",
+        "en": "POLISH & QUALITY: Implemented 404 page, unified fine URLs, fixed TypeScript errors and added visual fallbacks."
+      }
+    },
+    {
+      "version": "2.6.0",
+      "date": "2026-03-24",
+      "description": {
+        "hr": "DARK THEME & CAROUSEL: Kompletna revizija Dark & Gold teme, implementiran Wine Carousel, pojednostavljen mobilni meni, uklonjeni logotipovi.",
+        "en": "DARK THEME & CAROUSEL: Complete Dark & Gold theme revision, Wine Carousel implementation, simplified mobile menu, logo removed."
+      }
+    },
+    {
+      "version": "2.5.0",
+      "date": "2026-03-23",
+      "description": {
+        "hr": "EU COMPLIANCE & i18n SYNC: Implementirano vizualno isticanje alergena, puna sinkronizacija engleskih vina s identičnim slugovima.",
+        "en": "EU COMPLIANCE & i18n SYNC: Implemented visual allergen highlighting, full English wine synchronization with identical slugs."
+      }
+    },
+    {
+      "version": "2.4.0",
+      "date": "2026-03-23",
+      "description": {
+        "hr": "SMART ROUTING & QR READY: Podrška za kose crte u slugovima, Borisov LOT i datum punjenja.",
+        "en": "SMART ROUTING & QR READY: Support for slashes in slugs, Boris LOT, and filling date."
+      }
+    },
+    {
+      "version": "2.3.0",
+      "date": "2026-03-20",
+      "description": {
+        "hr": "LAB & UI EXPANSION: Dodana laboratorijska analiza i nutritivni podaci (EU).",
+        "en": "LAB & UI EXPANSION: Added laboratory analysis and nutritional data (EU)."
+      }
+    },
+    {
+      "version": "2.2.0",
+      "date": "2026-03-19",
+      "description": {
+        "hr": "MAJOR RELEASE: Payload CMS Integracija.",
+        "en": "MAJOR RELEASE: Payload CMS Integration."
+      }
+    }
+  ],
   "dependencies": {
     "@astrojs/internal-helpers": "^0.8.0",
     "@astrojs/node": "^8.3.4",

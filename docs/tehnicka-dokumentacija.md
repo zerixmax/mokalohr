@@ -29,8 +29,7 @@ src/
 │   └── vina/
 │       ├── hr/             # Hrvatski opisi
 │       └── en/             # Engleski opisi
-├── data/
-│   └── versions.json       # Verzije i changelog
+├── data/                   # (prazno — verzija i changelog su u package.json)
 ├── i18n/
 │   ├── ui.ts
 │   └── utils.ts
