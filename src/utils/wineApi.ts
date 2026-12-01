@@ -3,7 +3,12 @@ import mockVina from '../data/vina-mock.json';
 import type { Wine, VinaResponse } from '../types/wine';
 export type { Wine, VinaResponse };
 
-const CMS_URL = import.meta.env.CMS_URL || 'https://cms.mokalo.hr/api/vina';
+// 1. Siguran dohvat URL-a
+const CMS_URL = import.meta.env.CMS_URL || 'https://cms.mokalo.hr';
+
+// 2. Čišćenje URL-a od eventualnih duplih kosih crta ili tipfelera
+const cleanCMSUrl = CMS_URL.replace(/\/$/, ''); 
+
 const CMS_TIMEOUT = 5000; // 5 seconds
 
 async function fetchWithTimeout(url: string, options: RequestInit = {}): Promise<Response> {
@@ -18,7 +23,7 @@ async function fetchWithTimeout(url: string, options: RequestInit = {}): Promise
 
 export async function getWina(lang: string = 'hr'): Promise<VinaResponse> {
   try {
-    const response = await fetchWithTimeout(`${CMS_URL}?locale=${lang}&depth=1&limit=100`, {
+    const response = await fetchWithTimeout(`${cleanCMSUrl}/api/vina?locale=${lang}&depth=1&limit=100`, {
       headers: {
         'Accept': 'application/json',
       },

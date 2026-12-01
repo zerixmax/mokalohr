@@ -1,7 +1,7 @@
 {
   "name": "mrgudic-bura-vina",
   "type": "module",
-  "version": "2.9.2",
+  "version": "2.10.0",
   "engines": {
     "node": ">=20.0.0"
   },

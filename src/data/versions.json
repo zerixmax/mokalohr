@@ -1,6 +1,14 @@
 {
-  "currentVersion": "2.9.2",
+  "currentVersion": "2.10.0",
   "changelog": [
+    {
+      "version": "2.10.0",
+      "date": "2026-05-12",
+      "description": {
+        "hr": "SENIOR ARCHITECTURE REVIEW: Provedena detaljna revizija koda, optimizacija SSR keširanja, unaprjeđenje SVG renderiranja vinskih grafikona i postavljanje putokaza za Astro 5 Content Layer migraciju.",
+        "en": "SENIOR ARCHITECTURE REVIEW: Conducted detailed code review, SSR cache optimization, improved SVG rendering for wine charts, and established roadmap for Astro 5 Content Layer migration."
+      }
+    },
     {
       "version": "2.9.2",
       "date": "2026-05-11",
