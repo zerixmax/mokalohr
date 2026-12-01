@@ -44,15 +44,17 @@
     - Sortiranje po `godiste` (desc) s fallback na `year`
     - Mock data: sva 8 vina imaju nove fieldove
     - `npx astro check`: **0 errors, 0 warnings, 0 hints**
-- [x] **QR KONTRAKT + popravci (01.12.2026):**
-    - `scripts/verify-qr-contract.mjs` + `npm run verify:qr` — **64/64** lokalno
+- [x] **QR KONTRAKT + popravci `v2.11.1` (01.12.2026):**
+    - `scripts/verify-qr-contract.mjs` + `npm run verify:qr` — **64/64** lokalno (`QR KONTRAKT NETAKNUT`)
     - LOT na tiskanim QR kodovima prikazuje **`25/b1`** (URL ima prioritet nad CMS `boris_lot`)
     - Teme ispravljene iz top-level `theme_type` (Rukatac-Blue, Amare-Gold)
     - 4 legacy redirecta + 6 `-2024` aliasa sada završavaju na kanonskim slugovima (200)
     - `wineApi.ts`: `limit=100`, jedinstvena `CMS_URL`, 60s cache
     - `sitemap.xml.ts` + `rss.xml.ts` čitaju CMS (SSR), HR + EN, `mona-rezerva` uključena
     - `RichText.astro` sanitiziran; viewport više ne blokira zoom
-    - `npm run check`: 0/0/0; `npm run build`: OK
+    - UI fix (`[...slug].astro`): redak `REGIJA` bez dvotočke s desnim poravnanjem; prazan blok `KARAKTER` skriven (nema `""`)
+    - QR-only filtriranje preneseno iz `laptop-v2.10-backup` (`Navigation.astro` + `[lang]/index.astro`: strogi `featured === true`)
+    - `npm run check`: 0/0/0; `npm run build`: OK; pushano na `origin/main` (`ed1957b`, `55ac2f4`)
     - Dnevnik: [01.12.2026](./DNEVNIK-RADA-2026-12-01.md)
 
 ### 📊 Senior Code Review — Status (07.05.2026)
@@ -126,8 +128,10 @@
 - [ ] **Optimizacija slika:** Implementirati automatsko smanjivanje slika (sharp) pri uploadu u Payload.
 
 ### Frontend
-- [x] **Regija/Vinogorje:** Implementiran fiksni prikaz regije (ne ovisi o CMS-u).
+- [x] **Regija/Vinogorje:** Implementiran fiksni prikaz regije (ne ovisi o CMS-u), popravljen layout bez dvotočke (01.12.2026).
 - [ ] Dodati SEO meta tagove iz CMS-a (description, og:image).
+- [ ] **Čišćenje mrtvog koda (Faza 2, nakon sastanka s Borisom):** Ukloniti `src/lib/payload.ts`, `src/components/WineCard.astro`, `src/collections/Vina.ts`, neiskorištene pakete iz `package.json` te `ThemeToggle` (odluka: frontend ostaje isključivo tamna tema, CMS backend ostaje svijetla tema).
+- [ ] **VPS / Coolify priprema (Faza 2):** Zamijeniti postojeći Nginx `Dockerfile` čistim Node standalone kontejnerom (`node:20-alpine`, `npm ci`, `node ./dist/server/entry.mjs`) i dodati `.dockerignore` (Coolify već osigurava Traefik reverse proxy i SSL).
 
 ### Nova Vina (Boris)
 - [x] **Seed skripta:** NU Pošip, NU Plavac Mali, Basina Rukatac, Basina Plavac, MONA Rosé, MONA Tribidrag

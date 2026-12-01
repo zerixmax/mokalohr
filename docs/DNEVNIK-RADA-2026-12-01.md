@@ -54,14 +54,14 @@ Voditelj je poskenirao tiskane QR kodove. Svih 7 glavnih vina koristi format **/
 ---
 
 ## 📋 Plan rada za danas
-0. [ ] Uskladiti repo s produkcijom (v2.10.0 vs v2.9.0) — bez dostupnog produkcijskog sourcea: bilježiti kao otvoreno, ne brisati datoteke koje live možda koristi
-1. [ ] QR contract test (`scripts/verify-qr-contract.mjs`) + `npm run verify:qr`
-2. [ ] Popravak LOT-a, teme i null-guardova na QR putanjama
-3. [ ] Popravak 4 legacy redirecta + aliasi za `-2024`
-4. [ ] Data sloj: `limit=100`, jedinstvena `CMS_URL` konvencija, cache, sitemap/RSS iz CMS-a
-5. [ ] Sigurnost/a11y: escaping u RichText, ukloniti `user-scalable=0`
-6. [ ] Verifikacija: `npm run check`, `npm run verify:qr`, `npm run build`
-7. [ ] Evidentirati sve u ovom dnevniku; **ne pushati**
+0. [x] Uskladiti repo s produkcijom (`v2.10.0` vs `v2.9.0`) — razriješeno (Totohost ručni ZIP build + pregledana backup grana `origin/laptop-v2.10-backup` `b65ea5e`)
+1. [x] QR contract test (`scripts/verify-qr-contract.mjs`) + `npm run verify:qr`
+2. [x] Popravak LOT-a, teme, null-guardova, retka `REGIJA` i praznog bloka `KARAKTER` na QR putanjama
+3. [x] Popravak 4 legacy redirecta + 6 aliasa za `-2024`
+4. [x] Data sloj: `limit=100`, jedinstvena `CMS_URL` konvencija, cache, sitemap/RSS iz CMS-a, QR-only `featured === true` filtriranje
+5. [x] Sigurnost/a11y: escaping u RichText, ukloniti `user-scalable=0`
+6. [x] Verifikacija: `npm run check`, `npm run build`, `npm run verify:qr` (64/64)
+7. [x] Evidentirati sve u ovom dnevniku, commitati `v2.11.1` i pushati na `origin/main` (nakon odobrenja)
 
 ---
 
@@ -261,6 +261,31 @@ Korisnik je pojasnio produkcijski proces:
 - `npm run build` → SSR build OK (`@astrojs/node`)
 - SSR `node ./dist/server/entry.mjs` na `127.0.0.1:4404` (port 4321 bio zauzet) + `SITE_URL=http://127.0.0.1:4404 npm run verify:qr` → **64/64, `QR KONTRAKT NETAKNUT`**
 - HTML provjera: `/hr` ne prikazuje `nu-posip` niti `mona-rezerva`, prikazuje 7 istaknutih vina; direktni QR `/hr/vina/nu-posip` vraća `200`; `Regija` bez dvotočke, nema praznih navodnika `""`, footer `v2.11.1`.
-- Commit napravljen s autorom `OleaD <zerix.m@gmail.com>` i pushan `main` na `origin/main`.
+- Commit napravljen s autorom `OleaD <zerix.m@gmail.com>` (`55ac2f4`) i pushan `main` na `origin/main` (`aa746aa..55ac2f4`).
+
+---
+
+## ✅ Sažetak dana (01.12.2026.)
+
+### Isporučeno na `origin/main` (`v2.11.1`)
+- **`ed1957b`** (`zerixmax <zerix.m@gmail.com>`): `feat: v2.11.1 — QR contract, UI fixes and VPS prep`
+  - QR contract test (`scripts/verify-qr-contract.mjs` + `npm run verify:qr`), jedini izvor verzije u `package.json` (`scripts/sync-version.mjs`), popravak LOT `25/b1`, `theme_type`, legacy redirecti i `-2024` aliasi, `wineApi.ts` (`limit=100`, cache), SSR `sitemap.xml` / `rss.xml`, XSS sanitizacija u `RichText.astro`, a11y viewport, UI fix za redak `REGIJA` i prazan `KARAKTER`.
+- **`55ac2f4`** (`OleaD <zerix.m@gmail.com>`): `fix: port QR-only featured filtering from laptop-v2.10-backup (v2.11.1)`
+  - Preneseno strogo `featured === true` filtriranje iz `origin/laptop-v2.10-backup` (`639befc`) u `src/components/Navigation.astro` i `src/pages/[lang]/index.astro` (QR-only vina ostaju skrivena s naslovnice i iz navigacije, a dostupna putem direktnog QR linka).
+
+### Backup referentne grane (s laptopa, `main` nije diran)
+- **Astro frontend:** `zerixmax/mokalohr` → `laptop-v2.10-backup` (`b65ea5e`)
+- **Payload CMS (Private):** `zerixmax/mokalohr-cms` → `laptop-backup` (`533820b`, bez `.env` i `*.db`)
+
+### Verifikacija (finalno stanje na `main`)
+- `npm run check`: **0 errors, 0 warnings, 0 hints**
+- `npm run build`: SSR build OK (`@astrojs/node`)
+- `npm run verify:qr` protiv lokalnog SSR builda: **64/64 (`QR KONTRAKT NETAKNUT`)**
+
+### Ostavljeno za Fazu 2 (nakon sastanka s Borisom)
+- **Čišćenje mrtvog koda:** ukloniti `src/lib/payload.ts`, `src/components/WineCard.astro`, `src/collections/Vina.ts`, neiskorištene pakete iz `package.json` te `ThemeToggle` (odluka: frontend ostaje isključivo tamna tema, CMS backend ostaje svijetla tema).
+- **VPS / Coolify priprema:** zamijeniti postojeći Nginx `Dockerfile` čistim Node standalone kontejnerom (`node:20-alpine`, `npm ci`, `node ./dist/server/entry.mjs`) i dodati `.dockerignore` (Coolify već osigurava Traefik reverse proxy i SSL).
+- **Sadržaj u CMS-u:** slike boca, `opis`, `character`, HR/EN prijevodi za nova vina.
+
 
 
